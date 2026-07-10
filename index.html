@@ -405,8 +405,8 @@ async function load(){
   try{ var i=await Store.get(K_IPSS); if(i) ipss=JSON.parse(i); }catch(x){}
   try{ var s=await Store.get(K_SET); if(s) settings=JSON.parse(s); }catch(x){}
 }
-var saveEntries = debounce(function(){ Store.set(K_ENTRIES, JSON.stringify(entries)); },150);
-var saveIpss = debounce(function(){ Store.set(K_IPSS, JSON.stringify(ipss)); },150);
+function saveEntries(){ Store.set(K_ENTRIES, JSON.stringify(entries)); }
+function saveIpss(){ Store.set(K_IPSS, JSON.stringify(ipss)); }
 function saveSettings(){ Store.set(K_SET, JSON.stringify(settings)); }
 
 /* ---------- Stats ---------- */
@@ -450,18 +450,14 @@ function renderDateLabel(){
 }
 function renderTimeline(){
   var track=document.getElementById('tlTrack');
-  track.querySelectorAll('.tl-mk').forEach(function(n){n.remove();});
-  // nuit
-  var night=document.getElementById('tlNight');
+  // retirer les marqueurs et bandes de nuit du rendu précédent
+  track.querySelectorAll('.tl-mk, .tl-night').forEach(function(n){n.remove();});
   var s=settings.nightStart, e=settings.nightEnd;
-  night.innerHTML='';
   function band(from,to){
     var b=document.createElement('div'); b.className='tl-night';
-    b.style.left=(from/24*100)+'%'; b.style.width=((to-from)/24*100)+'%'; b.style.position='absolute'; b.style.top=0; b.style.bottom=0;
+    b.style.left=(from/24*100)+'%'; b.style.width=((to-from)/24*100)+'%';
     track.insertBefore(b,track.firstChild);
   }
-  // clear previous extra bands
-  track.querySelectorAll('.tl-night').forEach(function(n){n.remove();});
   if(s<e){ band(s,e); } else { band(0,e); band(s,24); }
 
   var day=entriesForDay(selDate);
